@@ -64,7 +64,7 @@ class VoiceClient(VoiceTransport):
                     reported_job = True
                 kind = event["type"]
                 if kind == "phase":
-                    if event.get("phase") != "running":
+                    if event.get("phase") not in ("running", "keepalive"):
                         raise VoiceTransportError("unknown_job_phase")
                     continue
                 if kind in ("audio_start", "audio_chunk", "audio_end") and type(event.get("segment")) is not int:
@@ -139,7 +139,7 @@ class VoiceClient(VoiceTransport):
         async with aclosing(self.wire_events("/stt", request_id, data=upload())) as source:
             async for event in source:
                 kind = event["type"]
-                if kind == "phase" and event.get("phase") == "running":
+                if kind == "phase" and event.get("phase") in ("running", "keepalive"):
                     continue
                 if kind == "transcript":
                     if transcript is not None or event.get("final") is not True or not isinstance(event.get("text"), str):
@@ -186,7 +186,7 @@ class VoiceClient(VoiceTransport):
                     job_id = event["job_id"]
                     sequence = event["sequence"]
                     kind = event["type"]
-                    if kind == "phase" and event.get("phase") == "running":
+                    if kind == "phase" and event.get("phase") in ("running", "keepalive"):
                         continue
                     if kind == "model":
                         if not isinstance(event.get("provider"), str) or not isinstance(event.get("model"), str):
